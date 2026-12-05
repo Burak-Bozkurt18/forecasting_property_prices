@@ -19,11 +19,8 @@
 #     the modelling script so that the timing is visible in one place.
 # =============================================================================
 
-library(readr)
+library(tidyverse)
 library(readxl)
-library(dplyr)
-library(tidyr)
-library(stringr)
 
 raw_dir <- "data/raw"
 out_dir <- "data/processed"
@@ -51,8 +48,9 @@ read_ons_quarterly <- function(file, name) {
   read_csv(raw(file), col_names = c("period", "value"), col_types = "cc",
            show_col_types = FALSE) |>
     filter(str_detect(period, "^\\d{4} Q[1-4]$")) |>
-    transmute(date = quarter_date(str_sub(period, 1, 4), str_sub(period, 7, 7)),
-              !!name := as.numeric(value))
+    mutate(date = quarter_date(str_sub(period, 1, 4), str_sub(period, 7, 7)),
+              !!name := as.numeric(value), 
+           .keep = "none")
 }
 
 # FRED CSV (observation_date, value). Quarterly files are returned as is,
@@ -79,8 +77,9 @@ read_oecd <- function(file, name, ...) {
   read_csv(raw(file), col_types = cols(.default = "c"), show_col_types = FALSE,
            name_repair = "minimal") |>
     filter(...) |>
-    transmute(date = quarter_date(str_sub(TIME_PERIOD, 1, 4), str_sub(TIME_PERIOD, 7, 7)),
-              !!name := as.numeric(OBS_VALUE)) |>
+    mutate(date = quarter_date(str_sub(TIME_PERIOD, 1, 4), str_sub(TIME_PERIOD, 7, 7)),
+              !!name := as.numeric(OBS_VALUE),
+           .keep = "none") |>
     arrange(date)
 }
 
@@ -148,10 +147,11 @@ boe <- boe |>
 read_building <- function(sheet) {
   read_excel(raw("ons_house_building.xlsx"), sheet = sheet, skip = 5,
              col_types = "text") |>
-    transmute(date = quarter_date(str_sub(Period, -4),
+    mutate(date = quarter_date(str_sub(Period, -4),
                                   month_to_quarter(str_sub(Period, 1, 3))),
               starts      = suppressWarnings(as.numeric(`Started - All Dwellings`)),
-              completions = suppressWarnings(as.numeric(`Completed - All Dwellings`)))
+              completions = suppressWarnings(as.numeric(`Completed - All Dwellings`)),
+           .keep = "none")
 }
 
 building_uk  <- read_building("1a")
@@ -189,24 +189,24 @@ levels <- list(house_prices, kei, ons, fred, boe, building) |>
 # --- 8. Target and predictors ------------------------------------------------
 
 model_data <- levels |>
-  transmute(
+  mutate(
     date, quarter,
-
+    
     # Target: real house price growth, q/q log difference in percent
     hp_growth = log_growth(hpi_real, 1),
-
+    
     # Valuation
     price_income_g4  = log_growth(hpi_nominal / income_nominal_pc, 4), # own ratio, nominal / nominal
     price_rent_g4    = log_growth(price_rent, 4),
     real_rent_g4     = log_growth(rent / cpi, 4),
-
+    
     # Income, output, population, labour market
     real_income_g4   = log_growth(income_real_pc, 4),
     real_gdp_pc_g4   = 100 * log(1 + gdp_g4 / 100) - log_growth(population, 4),
     population_g4    = log_growth(population, 4),
     unemployment,
     unemployment_d4  = unemployment - lag(unemployment, 4),
-
+    
     # Prices and interest rates
     inflation        = log_growth(cpi, 4),
     short_rate,
@@ -214,17 +214,17 @@ model_data <- levels |>
     long_rate,
     long_rate_d4     = long_rate - lag(long_rate, 4),
     term_spread      = long_rate - short_rate,
-
+    
     # Mortgage market and credit conditions
     mortgage_rate_d4   = mortgage_rate - lag(mortgage_rate, 4),   # ends 2016Q4
     mortgage_spread    = mortgage_rate - short_rate,              # ends 2016Q4
     mortgage_lending_g4 = log_growth(mortgage_lending, 4),        # from 1987Q4
     corp_spread,                                                  # ends 2016Q4
-
+    
     # Financial markets
     share_g4,
     usd_gbp_g4       = log_growth(usd_gbp, 4),
-
+    
     # Housing supply (starts/completions are not seasonally adjusted:
     # y/y growth and 4-quarter sums remove the seasonal pattern)
     starts_g4        = log_growth(starts, 4),
@@ -233,8 +233,9 @@ model_data <- levels |>
       (starts + lag(starts, 1) + lag(starts, 2) + lag(starts, 3)) /
       (completions + lag(completions, 1) + lag(completions, 2) + lag(completions, 3)),
     permits_g4       = log_growth(permits, 4),                   # ends 2020Q3
-
-    starts_imputed
+    
+    starts_imputed,
+    .keep = "none"
   ) |>
   filter(!is.na(hp_growth))
 

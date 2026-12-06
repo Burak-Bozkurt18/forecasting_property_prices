@@ -2,13 +2,17 @@
 # 02_descriptive_statistics.R
 #
 # Descriptive overview of the target and all predictors:
-#   output/figures/time_series.pdf / .png  -- line plot per variable
-#   output/tables/descriptive_statistics.csv -- N, mean, sd, min, median, max
+#   output/figures/time_series.pdf / .png      -- line plot per variable
+#   output/tables/descriptive_statistics.tex   -- table for the LaTeX paper
+#   output/tables/descriptive_statistics.html  -- same table, opens in any browser
+#   output/tables/descriptive_statistics.csv   -- same table, plain numbers
 #
 # Input: data/processed/uk_model_data.csv (created by 01_clean_data.R)
 # =============================================================================
 
 library(tidyverse)
+library(modelsummary)
+source("scripts/theme_paper.R")
 
 fig_dir <- "output/figures"
 tab_dir <- "output/tables"
@@ -39,7 +43,7 @@ labels <- tribble(
   "inflation",                "CPI inflation, y/y (%)",
   "short_rate",               "3-month interbank rate (%)",
   "short_rate_d4",            "3-month rate, y/y change (pp)",
-  "long_rate",                "10-year government bond yield (%)",
+  "long_rate",                "10-year gilt yield (%)",
   "long_rate_d4",             "10-year yield, y/y change (pp)",
   "term_spread",              "Term spread (pp)",
   "mortgage_rate_d4",         "Mortgage rate, y/y change (pp)",
@@ -47,7 +51,7 @@ labels <- tribble(
   "mortgage_lending_g4",      "Secured lending, y/y (%)",
   "corp_spread",              "Corporate borrowing spread (pp)",
   "share_g4",                 "Share prices, y/y (%)",
-  "usd_gbp_g4",               "USD/GBP exchange rate, y/y (%)",
+  "usd_gbp_g4",               "USD/GBP rate, y/y (%)",
   "starts_g4",                "Housing starts, y/y (%)",
   "completions_g4",           "Housing completions, y/y (%)",
   "starts_completions_ratio", "Starts-to-completions ratio",
@@ -73,39 +77,42 @@ zero_lines <- long |>
 p <- ggplot(long, aes(date, value)) +
   geom_hline(data = zero_lines, aes(yintercept = 0),
              linewidth = 0.25, colour = "grey60") +
-  geom_line(linewidth = 0.35, colour = "#1f3b5a") +
+  geom_line(linewidth = 0.35, colour = line_colour) +
   # scales = "free" shows date labels in every panel; the common limits keep
   # the time axis identical across panels
   facet_wrap(~ label, ncol = 4, scales = "free",
-             labeller = label_wrap_gen(width = 26)) +
+             labeller = label_wrap_gen(width = 24)) +
   scale_x_date(limits = range(long$date),
                breaks = as.Date(paste0(c(1970, 1990, 2010), "-01-01")),
                date_labels = "%Y", expand = expansion(mult = 0.02)) +
   labs(x = NULL, y = NULL) +
-  theme_minimal(base_size = 8) +
-  theme(panel.grid.minor  = element_blank(),
-        panel.grid.major  = element_line(linewidth = 0.2, colour = "grey88"),
-        strip.text        = element_text(size = 7, hjust = 0, face = "bold"),
-        axis.text         = element_text(size = 6, colour = "grey30"),
-        panel.spacing     = unit(0.8, "lines"))
+  theme_paper(base_size = 8) +
+  theme(panel.spacing = unit(0.8, "lines"))
 
 # A4 text width (~17 cm) by ~23 cm, so it fits on one page
-ggsave(file.path(fig_dir, "time_series.pdf"), p, width = 17, height = 23, units = "cm", bg = "white")
-ggsave(file.path(fig_dir, "time_series.png"), p, width = 17, height = 23, units = "cm", dpi = 300, bg = "white")
+ggsave(file.path(fig_dir, "time_series.pdf"), p, width = 17, height = 23, units = "cm")
+ggsave(file.path(fig_dir, "time_series.png"), p, width = 17, height = 23, units = "cm", dpi = 300)
 
 # --- 2. Table: descriptive statistics -----------------------------------------
+# Rows are built as (`Label` = variable) terms, in the order of `labels`,
+# so the data keep their short names. Each statistic uses all available
+# observations of that variable.
 
-desc_stats <- long |>
-  group_by(label) |>
-  summarise(N      = n(),
-            Mean   = mean(value),
-            SD     = sd(value),
-            Min    = min(value),
-            Median = median(value),
-            Max    = max(value),
-            .groups = "drop") |>
-  rename(Variable = label) |>
-  mutate(across(Mean:Max, \(x) round(x, 2)))
+wide <- model_data |> select(all_of(labels$variable))
 
-write_csv(desc_stats, file.path(tab_dir, "descriptive_statistics.csv"))
-print(desc_stats, n = Inf, width = Inf)
+rows <- paste0("(`", labels$label, "` = ", labels$variable, ")", collapse = " + ")
+
+# N = number of non-missing observations (modelsummary's N() is formatted
+# as an integer; all other statistics use two decimals)
+desc_formula <- as.formula(paste(rows, "~ N + Mean + SD + Min + Median + Max"))
+
+for (ext in c("tex", "html")) {
+  datasummary(desc_formula, data = wide, fmt = 2,
+              output = file.path(tab_dir, paste0("descriptive_statistics.", ext)))
+}
+datasummary(desc_formula, data = wide, fmt = 2,
+            output = "data.frame") |>
+  write_csv(file.path(tab_dir, "descriptive_statistics.csv"))
+
+# Show the table in the RStudio Viewer when run interactively
+if (interactive()) print(datasummary(desc_formula, data = wide, fmt = 2))

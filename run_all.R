@@ -8,12 +8,15 @@
 #   renv::restore()       # once: installs the package versions in renv.lock
 #   source("run_all.R")
 #
-# Output: data/processed/ (datasets), output/figures/, output/tables/
+# Output: data/processed/ (datasets), output/forecasts/, output/figures/,
+#         output/tables/
 # =============================================================================
 
 scripts <- c(
   "scripts/01_clean_data.R",
-  "scripts/02_descriptive_statistics.R"
+  "scripts/02_descriptive_statistics.R",
+  "scripts/03_forecast.R",              # takes a few minutes
+  "scripts/04_evaluate.R"
 )
 
 for (s in scripts) {

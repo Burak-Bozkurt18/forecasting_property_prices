@@ -24,8 +24,11 @@ Replication files for a seminar paper on forecasting quarterly real house price 
 | `scripts/02_descriptive_statistics.R` | Time-series figure and descriptive statistics table |
 | `scripts/03_forecast.R` | Rolling-window direct forecasts (h = 1, 4, 8) with a random forest and an AR(1) benchmark |
 | `scripts/04_evaluate.R` | Relative RMSE, Diebold-Mariano and Clark-West tests, forecast plot |
+| `scripts/05_shap.R` | SHAP decomposition of the random forest forecasts (importance, decomposition over time, dependence) |
+| `scripts/forecast_setup.R` | Settings, data preparation, models and predictor groups shared by scripts 03 and 05 |
 | `scripts/theme_paper.R` | Common figure style |
 | `output/forecasts/` | All forecasts and the hyperparameter tuning results |
+| `output/shap/` | SHAP values of every forecast |
 | `output/figures/` | Figures (`.pdf` for LaTeX, `.png` for quick viewing) |
 | `output/tables/` | Tables (`.tex` for LaTeX, `.html` to view in a browser, `.csv`) |
 | `run_all.R` | Runs all scripts in order |

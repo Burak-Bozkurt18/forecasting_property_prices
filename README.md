@@ -22,7 +22,10 @@ Replication files for a seminar paper on forecasting quarterly real house price 
 | `data/processed/` | Cleaned quarterly dataset (created by `scripts/01_clean_data.R`) |
 | `scripts/01_clean_data.R` | Reads the raw data, converts to quarterly frequency, builds target and predictors |
 | `scripts/02_descriptive_statistics.R` | Time-series figure and descriptive statistics table |
+| `scripts/03_forecast.R` | Rolling-window direct forecasts (h = 1, 4, 8) with a random forest and an AR(1) benchmark |
+| `scripts/04_evaluate.R` | Relative RMSE, Diebold-Mariano and Clark-West tests, forecast plot |
 | `scripts/theme_paper.R` | Common figure style |
+| `output/forecasts/` | All forecasts and the hyperparameter tuning results |
 | `output/figures/` | Figures (`.pdf` for LaTeX, `.png` for quick viewing) |
 | `output/tables/` | Tables (`.tex` for LaTeX, `.html` to view in a browser, `.csv`) |
 | `run_all.R` | Runs all scripts in order |

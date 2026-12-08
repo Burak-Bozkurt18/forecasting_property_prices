@@ -1,26 +1,26 @@
-Variable,N,Mean,SD,Min,Median,Max
+ ,N,Mean,SD,Min,Median,Max
 "Real house price growth, q/q (%)",232,0.67,2.55,-6.55,0.46,10.08
 "Price-to-income ratio, y/y (%)",229,0.72,7.75,-21.83,0.66,24.31
 "Price-to-rent ratio, y/y (%)",229,1.39,8.55,-19.75,2.07,27.67
 "Real rents, y/y (%)",230,1.15,2.88,-8.96,1.04,11.38
 "Real disposable income p.c., y/y (%)",232,1.93,2.64,-6.01,1.84,9.98
 "Real GDP p.c., y/y (%)",232,1.68,3.43,-24.48,1.91,22.27
-"Population, y/y (%)",232,0.4,0.29,-0.12,0.33,1.33
-Unemployment rate (%),222,6.61,2.37,3.4,5.6,11.9
-"Unemployment rate, y/y change (pp)",218,0.02,0.89,-2,-0.1,3.3
-"CPI inflation, y/y (%)",232,5.09,4.58,0.3,3.28,23.56
+"Population, y/y (%)",232,0.40,0.29,-0.12,0.33,1.33
+Unemployment rate (%),222,6.61,2.37,3.40,5.60,11.90
+"Unemployment rate, y/y change (pp)",218,0.02,0.89,-2.00,-0.10,3.30
+"CPI inflation, y/y (%)",232,5.09,4.58,0.30,3.28,23.56
 3-month interbank rate (%),230,6.51,4.43,0.04,6.06,17.22
 "3-month rate, y/y change (pp)",230,-0.05,2.18,-8.64,-0.01,6.01
-10-year government bond yield (%),232,7.02,4.1,0.25,6.78,16.02
-"10-year yield, y/y change (pp)",232,-0.04,1.26,-5,-0.18,3.9
-Term spread (pp),230,0.53,1.61,-4.6,0.64,5.26
-"Mortgage rate, y/y change (pp)",194,-0.1,1.45,-4.45,-0.05,3.68
+10-year gilt yield (%),232,7.02,4.10,0.25,6.78,16.02
+"10-year yield, y/y change (pp)",232,-0.04,1.26,-5.00,-0.18,3.90
+Term spread (pp),230,0.53,1.61,-4.60,0.64,5.26
+"Mortgage rate, y/y change (pp)",194,-0.10,1.45,-4.45,-0.05,3.68
 Mortgage spread (pp),194,1.04,1.24,-2.92,0.98,3.99
-"Secured lending, y/y (%)",155,6.02,4.87,-6.73,5.2,29.39
+"Secured lending, y/y (%)",155,6.02,4.87,-6.73,5.20,29.39
 Corporate borrowing spread (pp),156,1.97,0.77,-2.79,1.94,3.92
 "Share prices, y/y (%)",232,8.08,18.57,-55.49,8.92,112.89
-"USD/GBP exchange rate, y/y (%)",218,-1.1,10,-32.12,-0.37,25.6
-"Housing starts, y/y (%)",190,-1.08,22.28,-88.12,1.7,98.23
-"Housing completions, y/y (%)",190,-1.1,14.78,-108.36,0.18,102.97
-Starts-to-completions ratio,191,0.99,0.12,0.6,1.03,1.19
+"USD/GBP rate, y/y (%)",218,-1.10,10.00,-32.12,-0.37,25.60
+"Housing starts, y/y (%)",190,-1.08,22.28,-88.12,1.70,98.23
+"Housing completions, y/y (%)",190,-1.10,14.78,-108.36,0.18,102.97
+Starts-to-completions ratio,191,0.99,0.12,0.60,1.03,1.19
 "Building permits, y/y (%)",209,-1.89,18.64,-77.39,0.49,45.66

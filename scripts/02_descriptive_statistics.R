@@ -84,7 +84,7 @@ row_height <- 4.6    # cm per row of panels, identical in both figures
 
 for (f in unique(labels$figure)) {
   d <- filter(long, figure == f)
-
+  
   p <- ggplot(d, aes(date, value)) +
     geom_hline(data = filter(zero_lines, figure == f), aes(yintercept = 0),
                linewidth = 0.25, colour = "grey60") +
@@ -99,7 +99,7 @@ for (f in unique(labels$figure)) {
     labs(x = NULL, y = NULL) +
     theme_paper(base_size = 9) +
     theme(panel.spacing = unit(1, "lines"))
-
+  
   # A4 text width (~17 cm); height grows with the number of panel rows
   height <- ceiling(n_distinct(d$label) / n_col) * row_height
   for (ext in c("pdf", "png")) {

@@ -36,11 +36,20 @@
 #   * short_rate is replaced by the real short rate (short_rate - inflation),
 #     which removes its correlation with inflation (0.85)
 #   No remaining pair of predictors has |r| > 0.8 in 1979-2005.
-#   Mortgage lending (from 1987) and the series ending in 2016/2020 (mortgage
-#   rate, mortgage spread, corporate spread, building permits) are excluded.
+#   Mortgage lending (from 1987) and the series ending in 2016 (mortgage
+#   rate, mortgage spread, corporate spread) are excluded from the main model
+#   and used in robustness checks. Building permits (ending 2020) are not used:
+#   their growth correlates 0.99 with housing starts growth.
+#
+# Robustness checks (specifications in forecast_setup.R)
+#   A  with / without mortgage lending (data from 1987Q4, 65-quarter window)
+#   B  with / without the series ending in 2016 (origins up to 2016Q4)
+#   C  first forecast origin 2000Q4 (80-quarter window) and 2010Q4
+#   Each specification is run with the same procedure as the main model.
+#   Set run_specs below to run only some of them (all take ~20 minutes).
 #
 # Output
-#   output/forecasts/forecasts.csv  -- one row per horizon and origin
+#   output/forecasts/forecasts.csv  -- one row per specification, horizon and origin
 #   output/forecasts/tuning.csv     -- CV error of every grid point at each tuning
 # =============================================================================
 
@@ -49,56 +58,58 @@ source("scripts/forecast_setup.R")
 out_dir <- "output/forecasts"
 dir.create(out_dir, showWarnings = FALSE, recursive = TRUE)
 
+# Specifications to run (names as in forecast_setup.R)
+run_specs <- names(specs)
+
 # --- Forecast loop -----------------------------------------------------------------
 
 forecasts <- list()
 tuning    <- list()
 
-for (h in horizons) {
-  design  <- make_design(h)
-  # Origins: predictors known and target observed
-  origins <- design |> filter(date >= first_origin, !is.na(y)) |> pull(date)
-  message("h = ", h, ": ", length(origins), " forecasts, origins ",
-          format(min(origins)), " to ", format(max(origins)))
+for (sp in specs[run_specs]) {
+  message("\n=== ", sp$label, " (", length(sp$predictors), " predictors, window ",
+          sp$window, ") ===")
 
-  params <- NULL
-  for (k in seq_along(origins)) {
-    origin <- origins[k]
+  for (h in horizons) {
+    design  <- make_design(h, sp)
+    origins <- forecast_origins(design, sp)
+    message("h = ", h, ": ", length(origins), " forecasts, origins ",
+            format(min(origins)), " to ", format(max(origins)))
 
-    train <- training_window(design, origin)
-    test  <- design |> filter(date == origin)
+    params <- NULL
+    for (k in seq_along(origins)) {
+      origin <- origins[k]
+      train  <- training_window(design, origin, sp$window)
+      test   <- design |> filter(date == origin)
 
-    if ((k - 1) %% retune_every == 0) {
-      tuned <- tune_grid(rf_workflow(seed + k),
-                         resamples = inner_resamples(model_columns(train), h),
-                         grid      = grid,
-                         metrics   = metric_set(rmse))
-      tuning[[length(tuning) + 1]] <- collect_metrics(tuned) |>
-        transmute(h = h, origin = origin, mtry, min_n, cv_rmse = mean)
-      params <- select_best(tuned, metric = "rmse")
-      message("  ", format(origin), " tuned: mtry = ", params$mtry,
-              ", min_n = ", params$min_n)
+      if ((k - 1) %% retune_every == 0) {
+        tuned  <- tune_forest(train, h, seed + k, sp$predictors)
+        params <- tuned$params
+        tuning[[length(tuning) + 1]] <- tuned$cv |>
+          mutate(spec = sp$name, h = h, origin = origin, .before = 1)
+        message("  ", format(origin), " tuned: mtry = ", params$mtry,
+                ", min_n = ", params$min_n)
+      }
+
+      rf_seed <- seed + 1000 * h + k
+      rf_fit  <- fit_forest(train, params, rf_seed, sp$predictors)
+      ar1_fit <- fit_ar1(train)
+
+      forecasts[[length(forecasts) + 1]] <- tibble(
+        spec        = sp$name,
+        h           = h,
+        origin      = origin,
+        target_date = test$target_date,
+        actual      = test$y,
+        ar1         = forecast_with(ar1_fit, test),
+        rf          = forecast_with(rf_fit,  test),
+        train_start = min(train$date),
+        train_end   = max(train$date),
+        mtry        = params$mtry,
+        min_n       = params$min_n,
+        rf_seed     = rf_seed          # allows refitting the same forest (SHAP)
+      )
     }
-
-    rf_seed <- seed + 1000 * h + k
-    rf_fit  <- rf_workflow(rf_seed) |>
-      finalize_workflow(params) |>
-      fit(model_columns(train))
-    ar1_fit <- fit(ar1_workflow, model_columns(train))
-
-    forecasts[[length(forecasts) + 1]] <- tibble(
-      h           = h,
-      origin      = origin,
-      target_date = test$target_date,
-      actual      = test$y,
-      ar1         = predict(ar1_fit, test)$.pred,
-      rf          = predict(rf_fit,  test)$.pred,
-      train_start = min(train$date),
-      train_end   = max(train$date),
-      mtry        = params$mtry,
-      min_n       = params$min_n,
-      rf_seed     = rf_seed          # allows refitting the same forest (SHAP)
-    )
   }
 }
 

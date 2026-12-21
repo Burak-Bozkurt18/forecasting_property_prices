@@ -37,19 +37,22 @@ library(treeshap)
 shap_dir <- "output/shap"
 dir.create(shap_dir, showWarnings = FALSE, recursive = TRUE)
 
-forecasts <- read_csv("output/forecasts/forecasts.csv", show_col_types = FALSE)
+# SHAP is computed for the main model only
+main      <- specs$main
+forecasts <- read_csv("output/forecasts/forecasts.csv", show_col_types = FALSE) |>
+  filter(spec == "main") |>
+  select(-spec)
 
 # --- 1. SHAP values for every forecast -----------------------------------------
 
 shap_one <- function(row, design) {
-  train <- training_window(design, row$origin)
+  train <- training_window(design, row$origin, main$window)
   test  <- design |> filter(date == row$origin)
 
   # Re-estimate the forest exactly as in 03_forecast.R
-  fit <- rf_workflow(row$rf_seed) |>
-    finalize_workflow(tibble(mtry = row$mtry, min_n = row$min_n)) |>
-    fit(model_columns(train))
-  prediction <- predict(fit, test)$.pred
+  fit <- fit_forest(train, tibble(mtry = row$mtry, min_n = row$min_n),
+                    row$rf_seed, main$predictors)
+  prediction <- forecast_with(fit, test)
   if (abs(prediction - row$rf) > 1e-8) {
     stop("Re-estimated forest differs from 03_forecast.R at h = ", row$h,
          ", origin ", row$origin, ". Re-run 03_forecast.R first.")
@@ -79,7 +82,7 @@ shap_values <- forecasts |>
   group_by(h) |>
   group_modify(function(rows, key) {
     message("SHAP for h = ", key$h, " (", nrow(rows), " forecasts)")
-    design <- make_design(key$h)
+    design <- make_design(key$h, main)
     rows |>
       mutate(h = key$h) |>
       split(seq_len(nrow(rows))) |>

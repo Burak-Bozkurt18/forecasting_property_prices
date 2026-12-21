@@ -44,9 +44,9 @@
 # Robustness checks (specifications in forecast_setup.R)
 #   A  with / without mortgage lending (data from 1987Q4, 65-quarter window)
 #   B  with / without the series ending in 2016 (origins up to 2016Q4)
-#   C  first forecast origin 2000Q4 (80-quarter window) and 2010Q4
+#   C  first forecast origin 2010Q4 instead of 2005Q4
 #   Each specification is run with the same procedure as the main model.
-#   Set run_specs below to run only some of them (all take ~20 minutes).
+#   Set run_specs below to run only some of them (all take ~15 minutes).
 #
 # Output
 #   output/forecasts/forecasts.csv  -- one row per specification, horizon and origin

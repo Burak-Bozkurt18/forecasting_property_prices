@@ -47,8 +47,9 @@ predictors <- c(
 #    65-quarter window (all data available at the first origin for h = 8).
 # B  Series ending in 2016Q4 (mortgage-rate change, mortgage spread, corporate
 #    borrowing spread): with and without them, origins up to 2016Q4.
-# C  Start of the evaluation period: first origin 2010Q4 (100-quarter window)
-#    and 2000Q4 (80-quarter window, the longest possible with data from 1979).
+# C  Later start of the evaluation period: first origin 2010Q4 (excludes the
+#    financial crisis). An earlier start is not possible without shortening
+#    the 100-quarter window (data start in 1979).
 # Building permits are not used: their growth correlates 0.99 with housing
 # starts growth in 1979-2005.
 
@@ -73,8 +74,6 @@ specs <- list(
        last_origin = "2016-10-01"),
   spec("series2016_with", "B", "With series ending 2016", extra = series_2016,
        last_origin = "2016-10-01"),
-  spec("start_2000", "C", "First origin 2000Q4", window = 80,
-       first_origin = "2000-10-01"),
   spec("start_2010", "C", "First origin 2010Q4", first_origin = "2010-10-01")
 )
 names(specs) <- map_chr(specs, "name")

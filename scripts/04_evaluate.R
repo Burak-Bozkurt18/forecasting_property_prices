@@ -5,16 +5,15 @@
 #   * RMSE of the AR(1) and the random forest, relative RMSE (RF / AR(1);
 #     values below 1 mean the random forest is more accurate)
 #   * Diebold-Mariano test with the Harvey-Leybourne-Newbold small-sample
-#     correction (main test; with a rolling window it is valid for nested
-#     models, see Giacomini & White 2006)
-#   * Clark-West test for nested models (robustness)
-#   Both tests are one-sided: H1 = the random forest is more accurate.
-#   Long-run variances use Newey-West with h - 1 lags.
+#     correction. With a rolling estimation window it is valid also for
+#     nested models (Giacomini & White 2006); it compares the forecasting
+#     methods including their estimation error. One-sided:
+#     H1 = the random forest (or the larger model) is more accurate.
+#     Long-run variance: Newey-West with h - 1 lags.
 #
 # Robustness checks (see forecast_setup.R): the same measures for every
 # specification, and for checks A and B a direct comparison of the forest
-# with and without the additional predictors (Clark-West, since the forest
-# without them is nested in the forest with them).
+# with and without the additional predictors.
 #
 # Output
 #   output/tables/forecast_accuracy.*     -- main model
@@ -52,14 +51,6 @@ dm_test <- function(e_bench, e_model, h) {
   c(stat = stat, p = pt(stat, df = n - 1, lower.tail = FALSE))
 }
 
-# Clark-West: adjusts for the noise the larger model adds under the null
-cw_test <- function(e_bench, e_model, f_bench, f_model, h) {
-  f    <- e_bench^2 - (e_model^2 - (f_bench - f_model)^2)
-  n    <- length(f)
-  stat <- mean(f) / sqrt(nw_variance(f, h - 1) / n)
-  c(stat = stat, p = pnorm(stat, lower.tail = FALSE))
-}
-
 # --- Accuracy of every specification against the AR(1) ------------------------
 
 spec_info <- tibble(spec  = map_chr(specs, "name"),
@@ -73,7 +64,6 @@ accuracy <- forecasts |>
     e_ar <- d$actual - d$ar1
     e_rf <- d$actual - d$rf
     dm <- dm_test(e_ar, e_rf, h)
-    cw <- cw_test(e_ar, e_rf, d$ar1, d$rf, h)
     tibble(
       first_target  = min(d$target_date),
       last_target   = max(d$target_date),
@@ -82,9 +72,7 @@ accuracy <- forecasts |>
       rmse_rf       = sqrt(mean(e_rf^2)),
       relative_rmse = rmse_rf / rmse_ar1,
       dm_stat       = dm[["stat"]],
-      dm_p          = dm[["p"]],
-      cw_stat       = cw[["stat"]],
-      cw_p          = cw[["p"]]
+      dm_p          = dm[["p"]]
     )
   }) |>
   ungroup() |>
@@ -113,9 +101,7 @@ accuracy |>
             `RMSE RF`            = rmse_rf,
             `Relative RMSE`      = relative_rmse,
             `DM statistic`       = dm_stat,
-            `DM p-value`         = dm_p,
-            `CW statistic`       = cw_stat,
-            `CW p-value`         = cw_p) |>
+            `DM p-value`         = dm_p) |>
   write_table("forecast_accuracy")
 
 # All specifications
@@ -129,8 +115,7 @@ accuracy |>
             `RMSE AR(1)`         = rmse_ar1,
             `RMSE RF`            = rmse_rf,
             `Relative RMSE`      = relative_rmse,
-            `DM p-value`         = dm_p,
-            `CW p-value`         = cw_p) |>
+            `DM p-value`         = dm_p) |>
   write_table("robustness_accuracy")
 
 # --- Checks A and B: forest with vs. without the additional predictors ---------
@@ -152,13 +137,12 @@ predictor_comparison <- compare_pairs |>
         e_without <- d$actual - d$rf_without
         e_with    <- d$actual - d$rf_with
         dm <- dm_test(e_without, e_with, key$h)
-        cw <- cw_test(e_without, e_with, d$rf_without, d$rf_with, key$h)
         tibble(n             = nrow(d),
                rmse_without  = sqrt(mean(e_without^2)),
                rmse_with     = sqrt(mean(e_with^2)),
                relative_rmse = rmse_with / rmse_without,
-               dm_p          = dm[["p"]],
-               cw_p          = cw[["p"]])
+               dm_stat       = dm[["stat"]],
+               dm_p          = dm[["p"]])
       }) |>
       ungroup() |>
       mutate(check = check, .before = 1)
@@ -177,8 +161,8 @@ if (nrow(predictor_comparison) > 0) {
               `RMSE RF without`            = rmse_without,
               `RMSE RF with`               = rmse_with,
               `Relative RMSE (with/without)` = relative_rmse,
-              `DM p-value`                 = dm_p,
-              `CW p-value`                 = cw_p) |>
+              `DM statistic`               = dm_stat,
+              `DM p-value`                 = dm_p) |>
     write_table("robustness_predictors")
 }
 

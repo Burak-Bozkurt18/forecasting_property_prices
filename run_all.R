@@ -15,7 +15,7 @@
 scripts <- c(
   "scripts/01_clean_data.R",
   "scripts/02_descriptive_statistics.R",
-  "scripts/03_forecast.R",              # takes about 20 minutes
+  "scripts/03_forecast.R",              # takes about 15 minutes
   "scripts/04_evaluate.R",
   "scripts/05_shap.R"                   # takes a few minutes
 )

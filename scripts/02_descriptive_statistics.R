@@ -152,8 +152,14 @@ if (interactive()) print(desc_stats, n = Inf, width = Inf)
 # --- 3. Table: sources, transformations and groups -----------------------------
 # Every variable that enters the forecasts, in the order of variable_info.R.
 # Groups are shown as row headers rather than as a column, and the two lags
-# of the target share one row, so that the table fits on one page.
-# Written with tinytable (used by modelsummary internally).
+# of the target share one row. Written with tinytable (used by modelsummary
+# internally).
+#
+# LaTeX: the table is a multipage `longtblr` (tabularray) that can break
+# across pages and repeats the column header on every page. A longtblr is
+# not a float, so in the paper include it WITHOUT a table environment:
+#   \input{output/tables/variable_overview.tex}
+# Caption and label are set here (refer to it with \ref{tab:variable_overview}).
 
 overview <- variable_info |>
   filter(variable != "hp_lag1") |>
@@ -183,9 +189,12 @@ group_rows  <- setNames(as.list(group_start), overview$Group[group_start])
 
 overview_tt <- overview |>
   select(-Group) |>
-  tinytable::tt(width = c(0.36, 0.36, 0.28), notes = overview_note) |>
+  tinytable::tt(width = c(0.36, 0.36, 0.28), notes = overview_note,
+                caption = "Variables: sources and transformations") |>
   tinytable::group_tt(i = group_rows) |>
-  tinytable::format_tt(escape = TRUE)
+  tinytable::format_tt(escape = TRUE) |>
+  tinytable::theme_latex(multipage = TRUE, rowhead = 1,
+                         outer = "label={tab:variable_overview},")
 for (ext in c("tex", "html")) {
   tinytable::save_tt(overview_tt, file.path(tab_dir, paste0("variable_overview.", ext)),
                      overwrite = TRUE)

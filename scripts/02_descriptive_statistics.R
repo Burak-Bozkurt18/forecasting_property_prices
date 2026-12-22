@@ -160,6 +160,9 @@ if (interactive()) print(desc_stats, n = Inf, width = Inf)
 # not a float, so in the paper include it WITHOUT a table environment:
 #   \input{output/tables/variable_overview.tex}
 # Caption and label are set here (refer to it with \ref{tab:variable_overview}).
+# The caption is placed below the table (on its last page) by a small
+# tabularray theme, `captionbelow`, which is written at the top of the .tex
+# file. Group headers are bold.
 
 overview <- variable_info |>
   filter(variable != "hp_lag1") |>
@@ -192,12 +195,28 @@ overview_tt <- overview |>
   tinytable::tt(width = c(0.36, 0.36, 0.28), notes = overview_note,
                 caption = "Variables: sources and transformations") |>
   tinytable::group_tt(i = group_rows) |>
+  tinytable::style_tt(i = "groupi", bold = TRUE) |>
   tinytable::format_tt(escape = TRUE) |>
   tinytable::theme_latex(multipage = TRUE, rowhead = 1,
-                         outer = "label={tab:variable_overview},")
+                         outer = "theme=captionbelow,label={tab:variable_overview},")
 for (ext in c("tex", "html")) {
   tinytable::save_tt(overview_tt, file.path(tab_dir, paste0("variable_overview.", ext)),
                      overwrite = TRUE)
 }
+
+# tabularray theme: no caption above the table (first page) or "continued"
+# caption (later pages); caption after the notes on the last page
+caption_below <- c(
+  "\\NewTblrTheme{captionbelow}{",
+  "  \\DefTblrTemplate{firsthead}{default}{}",
+  "  \\DefTblrTemplate{middlehead,lasthead}{default}{}",
+  "  \\DefTblrTemplate{lastfoot}{default}{%",
+  "    \\UseTblrTemplate{note}{default}%",
+  "    \\UseTblrTemplate{remark}{default}%",
+  "    \\UseTblrTemplate{caption}{default}}",
+  "}"
+)
+tex_file <- file.path(tab_dir, "variable_overview.tex")
+writeLines(c(caption_below, readLines(tex_file)), tex_file)
 
 if (interactive()) print(overview, n = Inf, width = Inf)

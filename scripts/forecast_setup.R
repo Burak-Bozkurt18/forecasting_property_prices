@@ -90,8 +90,7 @@ make_grid <- function(n_predictors) {
 
 data <- read_csv("data/processed/uk_model_data.csv", show_col_types = FALSE) |>
   arrange(date) |>
-  mutate(real_short_rate = short_rate - inflation,
-         hp_lag0 = hp_growth,
+  mutate(hp_lag0 = hp_growth,
          hp_lag1 = lag(hp_growth, 1))
 
 # Design for horizon h: target y = hp_growth(t+h), predictors dated t;

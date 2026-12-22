@@ -175,15 +175,22 @@ plot_data <- forecasts |>
   mutate(series = factor(series, levels = c("Actual", "AR(1)", "Random forest")),
          h = factor(paste0("h = ", h), levels = paste0("h = ", sort(unique(forecasts$h)))))
 
-p <- ggplot(plot_data, aes(target_date, value, colour = series, linetype = series)) +
+# Each series differs in colour and line type: actual values solid black,
+# random forest long-dashed blue, AR(1) dotted orange
+p <- ggplot(plot_data, aes(target_date, value, colour = series, linetype = series,
+                           linewidth = series)) +
   geom_hline(yintercept = 0, linewidth = 0.25, colour = "grey60") +
-  geom_line(linewidth = 0.45) +
+  geom_line() +
   facet_wrap(~ h, ncol = 1) +
-  scale_colour_manual(values = c("Actual" = "grey20", "AR(1)" = "#c26a00",
-                                 "Random forest" = line_colour)) +
-  scale_linetype_manual(values = c("Actual" = "solid", "AR(1)" = "dashed",
-                                   "Random forest" = "solid")) +
-  labs(x = NULL, y = "Real house price growth, q/q (%)", colour = NULL, linetype = NULL) +
+  scale_colour_manual(values = c("Actual" = "black", "AR(1)" = "#f47230",
+                                 "Random forest" = "#257de0")) +
+  scale_linetype_manual(values = c("Actual" = "solid", "AR(1)" = "dotted",
+                                   "Random forest" = "longdash")) +
+  scale_linewidth_manual(values = c("Actual" = 0.45, "AR(1)" = 0.65,
+                                    "Random forest" = 0.55)) +
+  labs(x = NULL, y = "Real house price growth, q/q (%)",
+       colour = NULL, linetype = NULL, linewidth = NULL) +
+  guides(colour = guide_legend(override.aes = list(linewidth = 0.8))) +
   theme_paper(base_size = 9) +
   theme(legend.position = "top")
 

@@ -211,6 +211,7 @@ model_data <- levels |>
     inflation        = log_growth(cpi, 4),
     short_rate,
     short_rate_d4    = short_rate - lag(short_rate, 4),
+    real_short_rate  = short_rate - inflation,                   # ex-post real rate
     long_rate,
     long_rate_d4     = long_rate - lag(long_rate, 4),
     term_spread      = long_rate - short_rate,

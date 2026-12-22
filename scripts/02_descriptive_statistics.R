@@ -150,24 +150,41 @@ for (ext in c("tex", "html")) {
 if (interactive()) print(desc_stats, n = Inf, width = Inf)
 
 # --- 3. Table: sources, transformations and groups -----------------------------
-# Every variable that enters the forecasts, including the two lags of the
-# target, in the order of variable_info.R. Written with tinytable (used by
-# modelsummary internally) so that the long text columns wrap in LaTeX.
+# Every variable that enters the forecasts, in the order of variable_info.R.
+# Groups are shown as row headers rather than as a column, and the two lags
+# of the target share one row, so that the table fits on one page.
+# Written with tinytable (used by modelsummary internally).
 
 overview <- variable_info |>
-  select(Variable = label, Group = group, Source = source,
+  filter(variable != "hp_lag1") |>
+  mutate(label = if_else(variable == "hp_lag0",
+                         "Real house price growth, t and t-1 (%)", label),
+         transformation = if_else(variable == "hp_lag0",
+                                  "Target at t and t-1", transformation)) |>
+  select(Group = group, Variable = label, Source = source,
          Transformation = transformation)
 
 write_csv(overview, file.path(tab_dir, "variable_overview.csv"))
 
 overview_note <- paste(
-  "y/y log growth: 100 times the four-quarter difference of the log;",
-  "y/y change: four-quarter difference; q/q: quarter on quarter.",
-  "KEI: OECD Key short-term economic indicators. Series codes in parentheses."
+  "y/y log growth: 100 times the four-quarter difference of the log (%);",
+  "y/y change: four-quarter difference (pp); q/q: quarter on quarter.",
+  "Monthly series (3-month rate, exchange rate) are averaged to quarters.",
+  "Housing starts and completions: UK total imputed for 2020Q2-2022Q1 (Wales missing).",
+  "AHPI: OECD Analytical house price indicators; KEI: OECD Key short-term",
+  "economic indicators; QNA: OECD Quarterly national accounts; IHB: ONS",
+  "Indicators of house building; BoE: Bank of England. Series codes in parentheses."
 )
 
-overview_tt <- tinytable::tt(overview, width = c(0.22, 0.16, 0.27, 0.35),
-                             notes = overview_note) |>
+# Row headers: one per group, inserted above the group's first row
+# (groups are contiguous in variable_info.R)
+group_start <- which(!duplicated(overview$Group))
+group_rows  <- setNames(as.list(group_start), overview$Group[group_start])
+
+overview_tt <- overview |>
+  select(-Group) |>
+  tinytable::tt(width = c(0.36, 0.36, 0.28), notes = overview_note) |>
+  tinytable::group_tt(i = group_rows) |>
   tinytable::format_tt(escape = TRUE)
 for (ext in c("tex", "html")) {
   tinytable::save_tt(overview_tt, file.path(tab_dir, paste0("variable_overview.", ext)),

@@ -1,0 +1,20 @@
+\begin{table}
+\centering
+\begin{tblr}[         %% tabularray outer open
+]                     %% tabularray outer close
+{                     %% tabularray inner open
+colspec={Q[]Q[]Q[]Q[]Q[]Q[]Q[]Q[]},
+hline{2}={1-8}{solid, black, 0.05em},
+hline{1}={1-8}{solid, black, 0.08em},
+hline{8}={1-8}{solid, black, 0.08em},
+column{1-8}={}{halign=l},
+}                     %% tabularray inner close
+Check & h & N & RMSE RF without & RMSE RF with & Relative RMSE (with/without) & DM statistic & DM p-value \\
+A: mortgage lending & 1 & 81 & \num{1.604} & \num{1.619} & \num{1.010} & \num{-0.990} & \num{0.837} \\
+A: mortgage lending & 4 & 79 & \num{2.054} & \num{2.070} & \num{1.007} & \num{-0.868} & \num{0.806} \\
+A: mortgage lending & 8 & 75 & \num{2.092} & \num{2.116} & \num{1.011} & \num{-2.141} & \num{0.982} \\
+B: series ending 2016 & 1 & 45 & \num{1.708} & \num{1.835} & \num{1.075} & \num{-1.903} & \num{0.968} \\
+B: series ending 2016 & 4 & 45 & \num{2.485} & \num{2.448} & \num{0.985} & \num{0.547} & \num{0.293} \\
+B: series ending 2016 & 8 & 45 & \num{2.405} & \num{2.433} & \num{1.012} & \num{-0.471} & \num{0.680} \\
+\end{tblr}
+\end{table}

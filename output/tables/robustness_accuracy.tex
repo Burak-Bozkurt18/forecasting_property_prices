@@ -1,0 +1,32 @@
+\begin{table}
+\centering
+\begin{tblr}[         %% tabularray outer open
+]                     %% tabularray outer close
+{                     %% tabularray inner open
+colspec={Q[]Q[]Q[]Q[]Q[]Q[]Q[]Q[]Q[]},
+hline{2}={1-9}{solid, black, 0.05em},
+hline{1}={1-9}{solid, black, 0.08em},
+hline{20}={1-9}{solid, black, 0.08em},
+column{1-9}={}{halign=l},
+}                     %% tabularray inner close
+Check & Specification & h & N & Evaluation period & RMSE AR(1) & RMSE RF & Relative RMSE & DM p-value \\
+Main & Main model & 1 & 81 & 2006 - 2026 & \num{1.330} & \num{1.522} & \num{1.145} & \num{0.975} \\
+Main & Main model & 4 & 79 & 2006 - 2026 & \num{2.171} & \num{2.083} & \num{0.959} & \num{0.208} \\
+Main & Main model & 8 & 75 & 2007 - 2026 & \num{2.086} & \num{2.076} & \num{0.996} & \num{0.474} \\
+A & Without mortgage lending & 1 & 81 & 2006 - 2026 & \num{1.360} & \num{1.604} & \num{1.179} & \num{0.979} \\
+A & Without mortgage lending & 4 & 79 & 2006 - 2026 & \num{2.078} & \num{2.054} & \num{0.989} & \num{0.407} \\
+A & Without mortgage lending & 8 & 75 & 2007 - 2026 & \num{1.990} & \num{2.092} & \num{1.051} & \num{0.806} \\
+A & With mortgage lending & 1 & 81 & 2006 - 2026 & \num{1.360} & \num{1.619} & \num{1.191} & \num{0.987} \\
+A & With mortgage lending & 4 & 79 & 2006 - 2026 & \num{2.078} & \num{2.070} & \num{0.996} & \num{0.468} \\
+A & With mortgage lending & 8 & 75 & 2007 - 2026 & \num{1.990} & \num{2.116} & \num{1.063} & \num{0.864} \\
+B & Without series ending 2016 & 1 & 45 & 2006 - 2017 & \num{1.329} & \num{1.708} & \num{1.285} & \num{0.994} \\
+B & Without series ending 2016 & 4 & 45 & 2006 - 2017 & \num{2.519} & \num{2.485} & \num{0.987} & \num{0.404} \\
+B & Without series ending 2016 & 8 & 45 & 2007 - 2018 & \num{2.307} & \num{2.405} & \num{1.043} & \num{0.699} \\
+B & With series ending 2016 & 1 & 45 & 2006 - 2017 & \num{1.329} & \num{1.835} & \num{1.381} & \num{0.997} \\
+B & With series ending 2016 & 4 & 45 & 2006 - 2017 & \num{2.519} & \num{2.448} & \num{0.972} & \num{0.287} \\
+B & With series ending 2016 & 8 & 45 & 2007 - 2018 & \num{2.307} & \num{2.433} & \num{1.055} & \num{0.737} \\
+C & First origin 2010Q4 & 1 & 61 & 2011 - 2026 & \num{1.081} & \num{1.035} & \num{0.958} & \num{0.235} \\
+C & First origin 2010Q4 & 4 & 59 & 2011 - 2026 & \num{1.335} & \num{1.181} & \num{0.885} & \num{0.152} \\
+C & First origin 2010Q4 & 8 & 55 & 2012 - 2026 & \num{1.404} & \num{1.429} & \num{1.018} & \num{0.552} \\
+\end{tblr}
+\end{table}

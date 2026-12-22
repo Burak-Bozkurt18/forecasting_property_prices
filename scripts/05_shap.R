@@ -26,8 +26,6 @@
 #   output/tables/shap_importance.csv         -- mean |SHAP| per predictor / group
 #   output/figures/shap_importance_groups.*   -- mean |SHAP| per group and horizon
 #   output/figures/shap_importance_predictors.* -- mean |SHAP| per predictor
-#   output/figures/shap_decomposition.*       -- grouped SHAP of every forecast over time
-#   output/figures/shap_dependence.*          -- SHAP value vs predictor value
 # =============================================================================
 
 source("scripts/forecast_setup.R")
@@ -98,7 +96,6 @@ write_csv(shap_values, file.path(shap_dir, "shap_values.csv"))
 # --- 2. Importance: mean absolute SHAP value ------------------------------------
 
 horizon_label <- function(h) factor(paste0("h = ", h), levels = paste0("h = ", sort(unique(h))))
-group_levels  <- unique(predictor_info$group)
 
 # Grouped: first sum within group for each forecast, then average |.|
 importance_groups <- shap_values |>
@@ -119,10 +116,12 @@ bind_rows(
   pivot_wider(names_from = h, names_prefix = "h", values_from = mean_abs_shap) |>
   write_csv(file.path("output/tables", "shap_importance.csv"))
 
-# Bar charts: one panel per horizon; ordered by the average over horizons
+# Bar charts: one panel per horizon. Bars are sorted by their length in the
+# first panel (h = 1), largest on top; the other panels keep that order so
+# that the horizons can be compared row by row.
 importance_plot <- function(d, name_col, file, height) {
   d <- d |>
-    mutate(name = fct_reorder({{ name_col }}, mean_abs_shap, .fun = mean),
+    mutate(name = fct_reorder({{ name_col }}, mean_abs_shap * (h == min(h)), .fun = sum),
            h = horizon_label(h))
   p <- ggplot(d, aes(mean_abs_shap, name)) +
     geom_col(fill = line_colour, width = 0.7) +
@@ -140,63 +139,3 @@ importance_plot <- function(d, name_col, file, height) {
 
 importance_plot(importance_groups,     group, "shap_importance_groups",     6)
 importance_plot(importance_predictors, label, "shap_importance_predictors", 12)
-
-# --- 3. Decomposition of every forecast over time (grouped) ---------------------
-# Bars: contribution of each group; line: forecast minus baseline (= sum of bars)
-
-group_colours <- setNames(
-  c("#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17"),
-  group_levels)
-
-decomposition <- shap_values |>
-  group_by(h, target_date, group) |>
-  summarise(shap = sum(shap), forecast = first(forecast),
-            baseline = first(baseline), .groups = "drop") |>
-  mutate(group = factor(group, levels = group_levels), h = horizon_label(h))
-
-deviation <- decomposition |> distinct(h, target_date, forecast, baseline)
-
-p <- ggplot(decomposition, aes(target_date, shap)) +
-  geom_col(aes(fill = group), width = 80, colour = "white", linewidth = 0.1) +
-  geom_hline(yintercept = 0, linewidth = 0.25, colour = "grey40") +
-  geom_line(data = deviation, aes(y = forecast - baseline,
-                                  linetype = "Forecast minus baseline"),
-            linewidth = 0.45, colour = "grey10") +
-  facet_wrap(~ h, ncol = 1) +
-  scale_fill_manual(values = group_colours) +
-  labs(x = NULL, y = "Contribution to forecast (pp)", fill = NULL, linetype = NULL) +
-  guides(fill = guide_legend(nrow = 2, order = 1), linetype = guide_legend(order = 2)) +
-  theme_paper(base_size = 9) +
-  theme(legend.position = "top")
-
-for (ext in c("pdf", "png")) {
-  ggsave(file.path("output/figures", paste0("shap_decomposition.", ext)), p,
-         width = 17, height = 19, units = "cm", dpi = 300)
-}
-
-# --- 4. Dependence: SHAP value against predictor value ---------------------------
-# For the four predictors with the largest mean |SHAP| over all horizons
-
-top_predictors <- importance_predictors |>
-  group_by(label) |>
-  summarise(m = mean(mean_abs_shap)) |>
-  slice_max(m, n = 4) |>
-  pull(label)
-
-p <- shap_values |>
-  filter(label %in% top_predictors) |>
-  mutate(label = factor(label, levels = top_predictors), h = horizon_label(h)) |>
-  ggplot(aes(value, shap)) +
-  geom_hline(yintercept = 0, linewidth = 0.25, colour = "grey60") +
-  geom_point(size = 0.9, alpha = 0.7, colour = line_colour) +
-  facet_grid(h ~ label, scales = "free_x",
-             labeller = labeller(label = label_wrap_gen(22))) +
-  labs(x = "Predictor value at forecast origin", y = "SHAP value (pp)") +
-  theme_paper(base_size = 9) +
-  theme(strip.text.y = element_text(angle = 0),
-        panel.spacing = unit(0.8, "lines"))
-
-for (ext in c("pdf", "png")) {
-  ggsave(file.path("output/figures", paste0("shap_dependence.", ext)), p,
-         width = 17, height = 12, units = "cm", dpi = 300)
-}

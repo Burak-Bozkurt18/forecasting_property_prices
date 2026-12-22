@@ -1,7 +1,8 @@
 # =============================================================================
 # 02_descriptive_statistics.R
 #
-# Descriptive overview of the target and all predictors:
+# Descriptive overview of the target and all predictors used in the
+# forecasts (main model and robustness checks A and B):
 #   output/figures/time_series_1.pdf / .png    -- line plots: target, valuation, macro
 #   output/figures/time_series_2.pdf / .png    -- line plots: rates, credit, markets, supply
 #   output/tables/descriptive_statistics.tex   -- table for the LaTeX paper
@@ -12,7 +13,7 @@
 # =============================================================================
 
 library(tidyverse)
-library(modelsummary)
+library(modelsummary)   # datasummary_df() for the LaTeX / HTML table
 source("scripts/theme_paper.R")
 
 fig_dir <- "output/figures"
@@ -20,9 +21,11 @@ tab_dir <- "output/tables"
 dir.create(fig_dir, showWarnings = FALSE, recursive = TRUE)
 dir.create(tab_dir, showWarnings = FALSE, recursive = TRUE)
 
-# Sample used for both the figure and the table. Set e.g. to
-# as.Date("1987-10-01") to restrict everything to the estimation sample.
-sample_start <- as.Date("1968-07-01")
+# Sample used for both the figures and the table: the start of the data used
+# in the forecasts (1979Q1). Variables that start later (mortgage lending) or
+# end earlier are shown for the quarters in which they are available; the
+# table reports each variable's period.
+sample_start <- as.Date("1979-01-01")
 
 model_data <- read_csv("data/processed/uk_model_data.csv", show_col_types = FALSE) |>
   filter(date >= sample_start)
@@ -30,37 +33,34 @@ model_data <- read_csv("data/processed/uk_model_data.csv", show_col_types = FALS
 # --- Variable labels (also defines the order in figures and table) ------------
 # g4 = year-on-year log growth (%), d4 = year-on-year change (pp)
 # figure: 1 = target, valuation and macroeconomy; 2 = interest rates, credit,
-# financial markets and housing supply (one figure per page)
+#         financial markets and housing supply (one figure per page)
+# used:   where the variable enters the forecasts (see forecast_setup.R)
 
 labels <- tribble(
-  ~variable,                  ~label,                                 ~figure,
-  "hp_growth",                "Real house price growth, q/q (%)",       1,
-  "price_income_g4",          "Price-to-income ratio, y/y (%)",         1,
-  "price_rent_g4",            "Price-to-rent ratio, y/y (%)",           1,
-  "real_rent_g4",             "Real rents, y/y (%)",                    1,
-  "real_income_g4",           "Real disposable income p.c., y/y (%)",   1,
-  "real_gdp_pc_g4",           "Real GDP p.c., y/y (%)",                 1,
-  "population_g4",            "Population, y/y (%)",                    1,
-  "unemployment",             "Unemployment rate (%)",                  1,
-  "unemployment_d4",          "Unemployment rate, y/y change (pp)",     1,
-  "inflation",                "CPI inflation, y/y (%)",                 1,
-  "short_rate",               "3-month interbank rate (%)",             2,
-  "short_rate_d4",            "3-month rate, y/y change (pp)",          2,
-  "long_rate",                "10-year gilt yield (%)",                 2,
-  "long_rate_d4",             "10-year yield, y/y change (pp)",         2,
-  "term_spread",              "Term spread (pp)",                       2,
-  "mortgage_rate_d4",         "Mortgage rate, y/y change (pp)",         2,
-  "mortgage_spread",          "Mortgage spread (pp)",                   2,
-  "mortgage_lending_g4",      "Secured lending, y/y (%)",               2,
-  "corp_spread",              "Corporate borrowing spread (pp)",        2,
-  "share_g4",                 "Share prices, y/y (%)",                  2,
-  "usd_gbp_g4",               "USD/GBP rate, y/y (%)",                  2,
-  "starts_g4",                "Housing starts, y/y (%)",                2,
-  "completions_g4",           "Housing completions, y/y (%)",           2,
-  "starts_completions_ratio", "Starts-to-completions ratio",            2,
-  "permits_g4",               "Building permits, y/y (%)",              2
+  ~variable,                  ~label,                                 ~figure, ~used,
+  "hp_growth",                "Real house price growth, q/q (%)",       1,     "Target",
+  "price_income_g4",          "Price-to-income ratio, y/y (%)",         1,     "Main model",
+  "real_rent_g4",             "Real rents, y/y (%)",                    1,     "Main model",
+  "real_income_g4",           "Real disposable income p.c., y/y (%)",   1,     "Main model",
+  "real_gdp_pc_g4",           "Real GDP p.c., y/y (%)",                 1,     "Main model",
+  "population_g4",            "Population, y/y (%)",                    1,     "Main model",
+  "unemployment",             "Unemployment rate (%)",                  1,     "Main model",
+  "unemployment_d4",          "Unemployment rate, y/y change (pp)",     1,     "Main model",
+  "inflation",                "CPI inflation, y/y (%)",                 1,     "Main model",
+  "real_short_rate",          "Real 3-month rate (%)",                  2,     "Main model",
+  "short_rate_d4",            "3-month rate, y/y change (pp)",          2,     "Main model",
+  "long_rate_d4",             "10-year yield, y/y change (pp)",         2,     "Main model",
+  "term_spread",              "Term spread (pp)",                       2,     "Main model",
+  "mortgage_lending_g4",      "Secured lending, y/y (%)",               2,     "Check A",
+  "mortgage_rate_d4",         "Mortgage rate, y/y change (pp)",         2,     "Check B",
+  "mortgage_spread",          "Mortgage spread (pp)",                   2,     "Check B",
+  "corp_spread",              "Corporate borrowing spread (pp)",        2,     "Check B",
+  "share_g4",                 "Share prices, y/y (%)",                  2,     "Main model",
+  "usd_gbp_g4",               "USD/GBP rate, y/y (%)",                  2,     "Main model",
+  "starts_g4",                "Housing starts, y/y (%)",                2,     "Main model",
+  "completions_g4",           "Housing completions, y/y (%)",           2,     "Main model",
+  "starts_completions_ratio", "Starts-to-completions ratio",            2,     "Main model"
 )
-
 
 long <- model_data |>
   select(date, all_of(labels$variable)) |>
@@ -94,7 +94,7 @@ for (f in unique(labels$figure)) {
     facet_wrap(~ label, ncol = n_col, scales = "free",
                labeller = label_wrap_gen(width = 27)) +
     scale_x_date(limits = range(long$date),
-                 breaks = as.Date(paste0(c(1970, 1990, 2010), "-01-01")),
+                 breaks = as.Date(paste0(c(1980, 2000, 2020), "-01-01")),
                  date_labels = "%Y", expand = expansion(mult = 0.02)) +
     labs(x = NULL, y = NULL) +
     theme_paper(base_size = 9) +
@@ -109,25 +109,32 @@ for (f in unique(labels$figure)) {
 }
 
 # --- 2. Table: descriptive statistics -----------------------------------------
-# Rows are built as (`Label` = variable) terms, in the order of `labels`,
-# so the data keep their short names. Each statistic uses all available
-# observations of that variable.
+# One row per variable, in the order of `labels`. Each statistic uses all
+# available observations of that variable since sample_start; the period
+# column gives the first and last available quarter.
 
-wide <- model_data |> select(all_of(labels$variable))
+quarter_label <- function(d) paste0(format(d, "%Y"), " Q", (as.integer(format(d, "%m")) + 2) %/% 3)
 
-rows <- paste0("(`", labels$label, "` = ", labels$variable, ")", collapse = " + ")
+desc_stats <- long |>
+  group_by(label) |>
+  summarise(Period = paste(quarter_label(min(date)), "\u2013", quarter_label(max(date))),
+            N      = as.character(n()),
+            Mean   = mean(value),
+            SD     = sd(value),
+            Min    = min(value),
+            Median = median(value),
+            Max    = max(value),
+            .groups = "drop") |>
+  mutate(`Used in` = labels$used[match(label, labels$label)], .after = label) |>
+  rename(Variable = label) |>
+  arrange(Variable)                      # factor order = order of `labels`
 
-# N = number of non-missing observations (modelsummary's N() is formatted
-# as an integer; all other statistics use two decimals)
-desc_formula <- as.formula(paste(rows, "~ N + Mean + SD + Min + Median + Max"))
+write_csv(desc_stats, file.path(tab_dir, "descriptive_statistics.csv"))
 
 for (ext in c("tex", "html")) {
-  datasummary(desc_formula, data = wide, fmt = 2,
-              output = file.path(tab_dir, paste0("descriptive_statistics.", ext)))
+  datasummary_df(mutate(desc_stats, Variable = as.character(Variable)), fmt = 2,
+                 output = file.path(tab_dir, paste0("descriptive_statistics.", ext)))
 }
-datasummary(desc_formula, data = wide, fmt = 2,
-            output = "data.frame") |>
-  write_csv(file.path(tab_dir, "descriptive_statistics.csv"))
 
-# Show the table in the RStudio Viewer when run interactively
-if (interactive()) print(datasummary(desc_formula, data = wide, fmt = 2))
+# Show the table in the console / RStudio Viewer when run interactively
+if (interactive()) print(desc_stats, n = Inf, width = Inf)

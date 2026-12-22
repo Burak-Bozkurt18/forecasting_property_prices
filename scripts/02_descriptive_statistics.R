@@ -8,6 +8,9 @@
 #   output/tables/descriptive_statistics.tex   -- table for the LaTeX paper
 #   output/tables/descriptive_statistics.html  -- same table, opens in any browser
 #   output/tables/descriptive_statistics.csv   -- same table, plain numbers
+#   output/tables/variable_overview.tex / .html / .csv
+#                                              -- source, transformation and group
+#                                                 of every variable
 #
 # Input: data/processed/uk_model_data.csv (created by 01_clean_data.R)
 # =============================================================================
@@ -15,6 +18,7 @@
 library(tidyverse)
 library(modelsummary)   # datasummary_df() for the LaTeX / HTML table
 source("scripts/theme_paper.R")
+source("scripts/variable_info.R")   # labels, groups, sources, transformations
 
 fig_dir <- "output/figures"
 tab_dir <- "output/tables"
@@ -30,37 +34,43 @@ sample_start <- as.Date("1979-01-01")
 model_data <- read_csv("data/processed/uk_model_data.csv", show_col_types = FALSE) |>
   filter(date >= sample_start)
 
-# --- Variable labels (also defines the order in figures and table) ------------
-# g4 = year-on-year log growth (%), d4 = year-on-year change (pp)
+# --- Variables (this list also defines the order in figures and tables) -------
+# Labels come from variable_info.R
 # figure: 1 = target, valuation and macroeconomy; 2 = interest rates, credit,
 #         financial markets and housing supply (one figure per page)
 # used:   where the variable enters the forecasts (see forecast_setup.R)
 
 labels <- tribble(
-  ~variable,                  ~label,                                 ~figure, ~used,
-  "hp_growth",                "Real house price growth, q/q (%)",       1,     "Target",
-  "price_income_g4",          "Price-to-income ratio, y/y (%)",         1,     "Main model",
-  "real_rent_g4",             "Real rents, y/y (%)",                    1,     "Main model",
-  "real_income_g4",           "Real disposable income p.c., y/y (%)",   1,     "Main model",
-  "real_gdp_pc_g4",           "Real GDP p.c., y/y (%)",                 1,     "Main model",
-  "population_g4",            "Population, y/y (%)",                    1,     "Main model",
-  "unemployment",             "Unemployment rate (%)",                  1,     "Main model",
-  "unemployment_d4",          "Unemployment rate, y/y change (pp)",     1,     "Main model",
-  "inflation",                "CPI inflation, y/y (%)",                 1,     "Main model",
-  "real_short_rate",          "Real 3-month rate (%)",                  2,     "Main model",
-  "short_rate_d4",            "3-month rate, y/y change (pp)",          2,     "Main model",
-  "long_rate_d4",             "10-year yield, y/y change (pp)",         2,     "Main model",
-  "term_spread",              "Term spread (pp)",                       2,     "Main model",
-  "mortgage_lending_g4",      "Secured lending, y/y (%)",               2,     "Check A",
-  "mortgage_rate_d4",         "Mortgage rate, y/y change (pp)",         2,     "Check B",
-  "mortgage_spread",          "Mortgage spread (pp)",                   2,     "Check B",
-  "corp_spread",              "Corporate borrowing spread (pp)",        2,     "Check B",
-  "share_g4",                 "Share prices, y/y (%)",                  2,     "Main model",
-  "usd_gbp_g4",               "USD/GBP rate, y/y (%)",                  2,     "Main model",
-  "starts_g4",                "Housing starts, y/y (%)",                2,     "Main model",
-  "completions_g4",           "Housing completions, y/y (%)",           2,     "Main model",
-  "starts_completions_ratio", "Starts-to-completions ratio",            2,     "Main model"
+  ~variable,                  ~figure, ~used,
+  "hp_growth",                  1,     "Target",
+  "price_income_g4",            1,     "Main model",
+  "real_rent_g4",               1,     "Main model",
+  "real_income_g4",             1,     "Main model",
+  "real_gdp_pc_g4",             1,     "Main model",
+  "population_g4",              1,     "Main model",
+  "unemployment",               1,     "Main model",
+  "unemployment_d4",            1,     "Main model",
+  "inflation",                  1,     "Main model",
+  "real_short_rate",            2,     "Main model",
+  "short_rate_d4",              2,     "Main model",
+  "long_rate_d4",               2,     "Main model",
+  "term_spread",                2,     "Main model",
+  "mortgage_lending_g4",        2,     "Check A",
+  "mortgage_rate_d4",           2,     "Check B",
+  "mortgage_spread",            2,     "Check B",
+  "corp_spread",                2,     "Check B",
+  "share_g4",                   2,     "Main model",
+  "usd_gbp_g4",                 2,     "Main model",
+  "starts_g4",                  2,     "Main model",
+  "completions_g4",             2,     "Main model",
+  "starts_completions_ratio",   2,     "Main model"
 )
+
+labels <- labels |>
+  left_join(select(variable_info, variable, label), by = "variable") |>
+  relocate(label, .after = variable)
+stopifnot(!anyNA(labels$label))
+
 
 long <- model_data |>
   select(date, all_of(labels$variable)) |>
@@ -138,3 +148,30 @@ for (ext in c("tex", "html")) {
 
 # Show the table in the console / RStudio Viewer when run interactively
 if (interactive()) print(desc_stats, n = Inf, width = Inf)
+
+# --- 3. Table: sources, transformations and groups -----------------------------
+# Every variable that enters the forecasts, including the two lags of the
+# target, in the order of variable_info.R. Written with tinytable (used by
+# modelsummary internally) so that the long text columns wrap in LaTeX.
+
+overview <- variable_info |>
+  select(Variable = label, Group = group, Source = source,
+         Transformation = transformation)
+
+write_csv(overview, file.path(tab_dir, "variable_overview.csv"))
+
+overview_note <- paste(
+  "y/y log growth: 100 times the four-quarter difference of the log;",
+  "y/y change: four-quarter difference; q/q: quarter on quarter.",
+  "KEI: OECD Key short-term economic indicators. Series codes in parentheses."
+)
+
+overview_tt <- tinytable::tt(overview, width = c(0.22, 0.16, 0.27, 0.35),
+                             notes = overview_note) |>
+  tinytable::format_tt(escape = TRUE)
+for (ext in c("tex", "html")) {
+  tinytable::save_tt(overview_tt, file.path(tab_dir, paste0("variable_overview.", ext)),
+                     overwrite = TRUE)
+}
+
+if (interactive()) print(overview, n = Inf, width = Inf)

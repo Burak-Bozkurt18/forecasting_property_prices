@@ -188,33 +188,39 @@ forecast_with <- function(fit, newdata) predict(fit, newdata)$.pred
 # reported even where the split between them is not well determined.
 
 predictor_info <- tribble(
-  ~variable,                  ~label,                                ~group,
-  "hp_lag0",                  "House price growth, t",               "Momentum",
-  "hp_lag1",                  "House price growth, t-1",             "Momentum",
-  "price_income_g4",          "Price-to-income ratio, y/y",          "Valuation",
-  "real_rent_g4",             "Real rents, y/y",                     "Valuation",
-  "real_income_g4",           "Real disposable income p.c., y/y",    "Income and labour market",
-  "real_gdp_pc_g4",           "Real GDP p.c., y/y",                  "Income and labour market",
-  "population_g4",            "Population, y/y",                     "Income and labour market",
-  "unemployment",             "Unemployment rate",                   "Income and labour market",
-  "unemployment_d4",          "Unemployment rate, y/y change",       "Income and labour market",
-  "inflation",                "CPI inflation, y/y",                  "Interest rates and inflation",
-  "real_short_rate",          "Real 3-month rate",                   "Interest rates and inflation",
-  "short_rate_d4",            "3-month rate, y/y change",            "Interest rates and inflation",
-  "long_rate_d4",             "10-year yield, y/y change",           "Interest rates and inflation",
-  "term_spread",              "Term spread",                         "Interest rates and inflation",
-  "share_g4",                 "Share prices, y/y",                   "Financial markets",
-  "usd_gbp_g4",               "USD/GBP rate, y/y",                   "Financial markets",
-  "starts_g4",                "Housing starts, y/y",                 "Housing supply",
-  "completions_g4",           "Housing completions, y/y",            "Housing supply",
-  "starts_completions_ratio", "Starts-to-completions ratio",         "Housing supply"
+  ~variable, ~label,
+  "hp_lag0",                  "House price growth, t",
+  "hp_lag1",                  "House price growth, t-1",
+  "price_income_g4",          "Price-to-income ratio, y/y",
+  "real_rent_g4",             "Real rents, y/y",
+  "real_income_g4",           "Real disposable income p.c., y/y",
+  "real_gdp_pc_g4",           "Real GDP p.c., y/y",
+  "population_g4",            "Population, y/y",
+  "unemployment",             "Unemployment rate",
+  "unemployment_d4",          "Unemployment rate, y/y change",
+  "inflation",                "CPI inflation, y/y",
+  "real_short_rate",          "Real 3-month rate",
+  "short_rate_d4",            "3-month rate, y/y change",
+  "long_rate_d4",             "10-year yield, y/y change",
+  "term_spread",              "Term spread",
+  "share_g4",                 "Share prices, y/y",
+  "usd_gbp_g4",               "USD/GBP rate, y/y",
+  "starts_g4",                "Housing starts, y/y",
+  "completions_g4",           "Housing completions, y/y",
+  "starts_completions_ratio", "Starts-to-completions ratio"
 )
 # Labels for the predictors that only robustness checks use
 predictor_info_extra <- tribble(
-  ~variable,             ~label,                            ~group,
-  "mortgage_lending_g4", "Secured lending, y/y",            "Credit",
-  "mortgage_rate_d4",    "Mortgage rate, y/y change",       "Credit",
-  "mortgage_spread",     "Mortgage spread",                 "Credit",
-  "corp_spread",         "Corporate borrowing spread",      "Credit"
+  ~variable, ~label,
+  "mortgage_lending_g4", "Secured lending, y/y",
+  "mortgage_rate_d4",    "Mortgage rate, y/y change",
+  "mortgage_spread",     "Mortgage spread",
+  "corp_spread",         "Corporate borrowing spread"
 )
+# Groups (and sources / transformations) are defined in variable_info.R
+source("scripts/variable_info.R")
+add_group <- function(d) left_join(d, select(variable_info, variable, group), by = "variable")
+predictor_info       <- add_group(predictor_info)
+predictor_info_extra <- add_group(predictor_info_extra)
+stopifnot(!anyNA(predictor_info$group), !anyNA(predictor_info_extra$group))
 stopifnot(setequal(predictor_info$variable, predictors))

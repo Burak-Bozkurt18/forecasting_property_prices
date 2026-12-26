@@ -1,0 +1,24 @@
+Group,Variable,Source,Transformation
+Target,"Real house price growth, q/q (%)",OECD AHPI (RHP),q/q log growth
+Momentum,"Real house price growth, t and t-1 (%)",OECD AHPI (RHP),Target at t and t-1
+Valuation,"Price-to-income ratio, y/y (%)",OECD AHPI (HPI); ONS (CRXS),Prices / income; y/y log growth
+Valuation,"Real rents, y/y (%)",OECD AHPI (RPI); OECD KEI (CPI),Rents / CPI; y/y log growth
+Income and labour market,"Real disposable income p.c., y/y (%)",ONS (CRXX),y/y log growth
+Income and labour market,"Real GDP p.c., y/y (%)",OECD QNA (B1GQ); ONS (EBAQ),GDP minus population growth
+Income and labour market,"Population, y/y (%)",ONS (EBAQ),y/y log growth
+Income and labour market,Unemployment rate (%),ONS (MGSX),None (level)
+Income and labour market,"Unemployment rate, y/y change (pp)",ONS (MGSX),y/y change
+Interest rates and inflation,"CPI inflation, y/y (%)",OECD KEI (CPI),y/y log growth
+Interest rates and inflation,Real 3-month rate (%),FRED (IR3TIB01GBM156N); OECD KEI (CPI),3-month rate minus inflation
+Interest rates and inflation,"3-month rate, y/y change (pp)",FRED (IR3TIB01GBM156N),y/y change
+Interest rates and inflation,"10-year yield, y/y change (pp)",OECD KEI (IRLT),y/y change
+Interest rates and inflation,Term spread (pp),OECD KEI (IRLT); FRED (IR3TIB01GBM156N),10-year minus 3-month rate
+Credit,"Secured lending, y/y (%)",BoE (LPQB3SE),y/y log growth
+Credit,"Mortgage rate, y/y change (pp)",FRED (HVMRUKQ),y/y change
+Credit,Mortgage spread (pp),"FRED (HVMRUKQ, IR3TIB01GBM156N)",Mortgage minus 3-month rate
+Credit,Corporate borrowing spread (pp),FRED (CBSLUKQ),None (level)
+Financial markets,"Share prices, y/y (%)",OECD KEI (SHARE),None (published y/y growth)
+Financial markets,"USD/GBP rate, y/y (%)",FRED (EXUSUK),y/y log growth
+Housing supply,"Housing starts, y/y (%)",ONS IHB,y/y log growth
+Housing supply,"Housing completions, y/y (%)",ONS IHB,y/y log growth
+Housing supply,Starts-to-completions ratio,ONS IHB,Ratio of 4-quarter sums

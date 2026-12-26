@@ -1,0 +1,57 @@
+\NewTblrTheme{captionbelow}{
+  \DefTblrTemplate{firsthead}{default}{}
+  \DefTblrTemplate{middlehead,lasthead}{default}{}
+  \DefTblrTemplate{lastfoot}{default}{%
+    \UseTblrTemplate{note}{default}%
+    \UseTblrTemplate{remark}{default}%
+    \UseTblrTemplate{caption}{default}}
+}
+\begin{longtblr}[         %% tabularray outer open
+caption={Variables: sources and transformations},
+note{}={y/y log growth: 100 times the four-quarter difference of the log (\%); y/y change: four-quarter difference (pp); q/q: quarter on quarter. Monthly series (3-month rate, exchange rate) are averaged to quarters. Housing starts and completions: UK total imputed for 2020Q2-2022Q1 (Wales missing). AHPI: OECD Analytical house price indicators; KEI: OECD Key short-term economic indicators; QNA: OECD Quarterly national accounts; IHB: ONS Indicators of house building; BoE: Bank of England. Series codes in parentheses.},
+theme=captionbelow,label={tab:variable_overview},
+]                     %% tabularray outer close
+{                     %% tabularray inner open
+width={1\linewidth},
+colspec={X[0.36]X[0.36]X[0.28]},
+hline{2}={1-3}{solid, black, 0.05em},
+hline{1}={1-3}{solid, black, 0.08em},
+hline{33}={1-3}{solid, black, 0.08em},
+cell{2,4,6,9,15,21,26,29}{1}={c=3}{font=\bfseries, wd=1\linewidth},
+cell{2,4,6,9,15,21,26,29}{2}={}{font=\bfseries},
+cell{2,4,6,9,15,21,26,29}{3}={}{font=\bfseries},
+rowhead=1,
+}                     %% tabularray inner close
+Variable & Source & Transformation \\
+Target & Target & Target \\
+Real house price growth, q/q (\%) & OECD AHPI (RHP) & q/q log growth \\
+Momentum & Momentum & Momentum \\
+Real house price growth, t and t-1 (\%) & OECD AHPI (RHP) & Target at t and t-1 \\
+Valuation & Valuation & Valuation \\
+Price-to-income ratio, y/y (\%) & OECD AHPI (HPI); ONS (CRXS) & Prices / income; y/y log growth \\
+Real rents, y/y (\%) & OECD AHPI (RPI); OECD KEI (CPI) & Rents / CPI; y/y log growth \\
+Income and labour market & Income and labour market & Income and labour market \\
+Real disposable income p.c., y/y (\%) & ONS (CRXX) & y/y log growth \\
+Real GDP p.c., y/y (\%) & OECD QNA (B1GQ); ONS (EBAQ) & GDP minus population growth \\
+Population, y/y (\%) & ONS (EBAQ) & y/y log growth \\
+Unemployment rate (\%) & ONS (MGSX) & None (level) \\
+Unemployment rate, y/y change (pp) & ONS (MGSX) & y/y change \\
+Interest rates and inflation & Interest rates and inflation & Interest rates and inflation \\
+CPI inflation, y/y (\%) & OECD KEI (CPI) & y/y log growth \\
+Real 3-month rate (\%) & FRED (IR3TIB01GBM156N); OECD KEI (CPI) & 3-month rate minus inflation \\
+3-month rate, y/y change (pp) & FRED (IR3TIB01GBM156N) & y/y change \\
+10-year yield, y/y change (pp) & OECD KEI (IRLT) & y/y change \\
+Term spread (pp) & OECD KEI (IRLT); FRED (IR3TIB01GBM156N) & 10-year minus 3-month rate \\
+Credit & Credit & Credit \\
+Secured lending, y/y (\%) & BoE (LPQB3SE) & y/y log growth \\
+Mortgage rate, y/y change (pp) & FRED (HVMRUKQ) & y/y change \\
+Mortgage spread (pp) & FRED (HVMRUKQ, IR3TIB01GBM156N) & Mortgage minus 3-month rate \\
+Corporate borrowing spread (pp) & FRED (CBSLUKQ) & None (level) \\
+Financial markets & Financial markets & Financial markets \\
+Share prices, y/y (\%) & OECD KEI (SHARE) & None (published y/y growth) \\
+USD/GBP rate, y/y (\%) & FRED (EXUSUK) & y/y log growth \\
+Housing supply & Housing supply & Housing supply \\
+Housing starts, y/y (\%) & ONS IHB & y/y log growth \\
+Housing completions, y/y (\%) & ONS IHB & y/y log growth \\
+Starts-to-completions ratio & ONS IHB & Ratio of 4-quarter sums \\
+\end{longtblr}
